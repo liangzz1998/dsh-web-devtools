@@ -812,6 +812,21 @@ async function opDownload(cfg, payload) {
   return lines.join('\n')
 }
 
+async function opClose(cfg) {
+  const port = clamp(cfg.cdpPort, 1, 65535, cdp.DEFAULT_PORT)
+  const info = await cdp.cdpVersion(port)
+  if (!info.alive) return `调试浏览器本来就没开（CDP 端口 ${port} 离线），不需要关闭。`
+  const sent = await cdp.closeBrowser(port)
+  if (!sent) return `已尝试关闭，但浏览器没响应 Browser.close（端口 ${port}）。可以手动关掉那个窗口。`
+  const deadline = Date.now() + 10000
+  while (Date.now() < deadline) {
+    await cdp.sleep(300)
+    const after = await cdp.cdpVersion(port)
+    if (!after.alive) return `已关闭调试浏览器：端口 ${port} 已释放，窗口已退出。`
+  }
+  return `已发送关闭指令，但端口 ${port} 仍在监听；可能有其他窗口占用同一 profile，请手动确认。`
+}
+
 async function dispatch(payload) {
   const cfg = payload.config && typeof payload.config === 'object' ? payload.config : {}
   switch (payload.op) {
@@ -832,6 +847,7 @@ async function dispatch(payload) {
     case 'live-status': return opLiveStatus(cfg)
     case 'live-attach': return opLiveAttach(cfg, payload)
     case 'live-detach': return opLiveDetach(cfg, payload)
+    case 'close': return opClose(cfg)
     default: throw new Error(`未知操作：${payload.op}`)
   }
 }

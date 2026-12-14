@@ -1,6 +1,6 @@
 {
   "name": "dsh-web-devtools",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "把网页 F12 开发者工具接给 DeepSeek Harness 的 agent：既能读插件拉起的专用浏览器，也能通过浏览器扩展直接读你当前正在浏览的标签页（chrome.debugger = F12 同款 CDP）。页面概览、元素定位器、操作时间线、登录态、网络、控制台、下载。零依赖。",
   "keywords": [
     "dsh",

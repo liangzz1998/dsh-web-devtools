@@ -25,7 +25,7 @@ agent → devtools_summary   ← 页面是干什么的、表单/按钮/表格
 
 ---
 
-## 工具（17 个）
+## 工具（18 个）
 
 ### 看懂页面
 | 工具 | 作用 |
@@ -34,7 +34,7 @@ agent → devtools_summary   ← 页面是干什么的、表单/按钮/表格
 | `devtools_dom` | **DOM**：html / text / outline 结构树 / attrs 属性 / rect 位置尺寸 |
 | `devtools_eval` | **页面内执行 JS**（支持 await）：查全局变量、点按钮、提取数据 |
 | `devtools_screenshot` | 截图（视口/整页）到会话工作区 |
-| `devtools_pages` / `devtools_open` / `devtools_launch` / `devtools_status` | 页面列表 / 打开 URL / 启动调试浏览器 / 状态自检 |
+| `devtools_pages` / `devtools_open` / `devtools_launch` / `devtools_close` / `devtools_status` | 页面列表 / 打开 URL / 启动调试浏览器 / 关闭调试浏览器 / 状态自检 |
 
 ### 写自动化脚本
 | 工具 | 作用 |
@@ -138,6 +138,8 @@ DSH 插件（lib/cdp.mjs 原样复用）
 - 第一次调用任意工具时自动启动；之后一直复用
 - 端口默认 `9333`；`cdpPort` 指向别的 Chromium 程序（比如豆包 9225）也能读
 - 下载文件走浏览器下载通道，完全可用
+- **用完会自动收掉**：最后一次操作后空闲 `autoCloseIdleMs`（默认 60 秒）自动关闭这个专用浏览器，桌面上不会留下白屏窗口；也可以随时调 `devtools_close` 立即关闭。需要让它一直开着时，把 `autoCloseBrowser` 设为 `false`
+- 想读**你正在用的**浏览器/标签页，用下面的扩展通道（更省事，也不用额外开窗口）
 
 ### 多标签页怎么选
 
@@ -198,13 +200,15 @@ New-Item -ItemType Junction -Path "$env:USERPROFILE\.dsh\profiles\desktop\node_m
 | `autoStartHub` | `true` | 插件加载时是否自动拉起 hub |
 | `followActiveTab` | `true` | `target="current"` 时跟随当前活动标签页（换标签/新开页后自动切过去） |
 | `timeoutMs` | `60000` | 单次操作默认超时 |
+| `autoCloseBrowser` | `true` | 空闲后自动关闭插件自己拉起的调试浏览器（不留白屏窗口） |
+| `autoCloseIdleMs` | `60000` | 空闲多久自动关闭（毫秒）；`autoCloseBrowser=true` 时生效 |
 
 ---
 
 ## 工作原理 / 目录
 
 ```
-lib/index.js        DSH 插件入口：注册 17 个工具，调用子进程
+lib/index.js        DSH 插件入口：注册 18 个工具，调用子进程
 lib/cdp.mjs         CDP 传输层与全部底层能力（零依赖，Node 内置 fetch/WebSocket）
 lib/live.mjs        扩展桥封装：hub 状态 / 拉起 hub / attach·detach
 lib/page/*.js       页面侧脚本：recorder / summary / find / storage（由 CDP 注入执行）

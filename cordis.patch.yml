@@ -42,3 +42,7 @@
         followActiveTab: true
         # 单次操作默认超时（毫秒）
         timeoutMs: 60000
+        # 空闲后自动关闭插件自己拉起的调试浏览器（避免桌面留下白屏窗口）
+        autoCloseBrowser: true
+        # 空闲多久自动关闭（毫秒）；autoCloseBrowser=true 时生效
+        autoCloseIdleMs: 60000
